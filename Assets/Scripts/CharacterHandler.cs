@@ -4,7 +4,13 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-
+public enum RollDirection
+{
+        Forward,
+        Back,
+        Left,
+        Right
+}
 [RequireComponent(typeof(CharacterController))]
 public class CharacterHandler : MonoBehaviour
 {
@@ -113,41 +119,65 @@ public class CharacterHandler : MonoBehaviour
 
         void OnJump(InputAction.CallbackContext context)
         {
+                if (!context.performed)
+                        return;
 
-                if (canJump == false)
+                if (!canJump)
+                        return;
+
+                // Kalau pedang belum keluar, tetap pakai jump biasa
+                if (!isSwordEquipped)
                 {
+                        if (charCon.isGrounded)
+                        {
+                                velocity.y = initialJumpVelocity;
+                                charCon.Move(velocity * Time.deltaTime);
+                                AnimationManager.instance.SetBool("Jump", true);
+                                lastJumpTime = Time.time;
+                        }
                         return;
                 }
-                if (context.performed)
+
+                // Cek apakah boleh roll
+                if (!CanRoll())
+                        return;
+
+                // Tidak lock-on = selalu roll depan
+                if (!isLockingOn)
                 {
-                        if (isLockingOn)
-                        {
-                                if (!isRolling && isCanMove && charCon.isGrounded && Time.time - lastJumpTime >= jumpCooldown)
-                                {
-                                        isJumpBack = true;
-                                        AnimationManager.instance.SetBool("JumpBack", true);
-                                        StartCoroutine(JumpBackMove(0.47f, 6f));  // move back for 0.5 seconds
-                                        lastJumpTime = Time.time;
-                                }
-                        }
-
-                        else
-                        {
-                                if (isSwordEquipped && !isRolling && isCanMove && charCon.isGrounded && Time.time - lastJumpTime >= jumpCooldown)
-                                {
-                                        isRolling = true;
-
-                                        AnimationManager.instance.SetTrigger("Roll");
-                                }
-                                else if (!isSwordEquipped && !isRolling && isCanMove && Time.time - lastJumpTime >= jumpCooldown && charCon.isGrounded)
-                                {
-                                        velocity.y = initialJumpVelocity; // Set initial jump velocity without Time.deltaTime
-                                        charCon.Move(velocity * Time.deltaTime); // Apply the jump velocity
-                                        AnimationManager.instance.SetBool("Jump", true);
-                                        lastJumpTime = Time.time;
-                                }
-                        }
+                        PlayRoll(RollDirection.Forward);
+                        return;
                 }
+
+                // Lock-on = roll sesuai arah input
+                if (moveInput.y > 0.1f)
+                {
+                        PlayRoll(RollDirection.Forward);
+                }
+                else if (moveInput.y < -0.1f)
+                {
+                        PlayRoll(RollDirection.Back);
+                }
+                else if (moveInput.x > 0.1f)
+                {
+                        PlayRoll(RollDirection.Right);
+                }
+                else if (moveInput.x < -0.1f)
+                {
+                        PlayRoll(RollDirection.Left);
+                }
+                else
+                {
+                        // Kalau tidak ada input, default backstep
+                        PlayRoll(RollDirection.Back);
+                }
+        }
+        private bool CanRoll()
+        {
+                return !isRolling
+                    && isCanMove
+                    && charCon.isGrounded
+                    && Time.time - lastJumpTime >= jumpCooldown;
         }
         private IEnumerator JumpBackMove(float duration, float distance)
         {
@@ -300,9 +330,36 @@ public class CharacterHandler : MonoBehaviour
                 }
         }
 
+        private void PlayRoll(RollDirection direction)
+        {
+                isRolling = true;
+                lastJumpTime = Time.time;
 
+                switch (direction)
+                {
+                        case RollDirection.Forward:
+                                AnimationManager.instance.SetTrigger("RollForward");
+                                break;
+
+                        case RollDirection.Back:
+                                AnimationManager.instance.SetTrigger("RollBack");
+                                break;
+
+                        case RollDirection.Left:
+                                AnimationManager.instance.SetTrigger("RollLeft");
+                                break;
+
+                        case RollDirection.Right:
+                                AnimationManager.instance.SetTrigger("RollRight");
+                                break;
+                }
+        }
         public void LockMovement(bool lockState)
         {
                 isCanMove = lockState;
+        }
+        public void RollFinished()
+        {
+                isRolling = false;
         }
 }

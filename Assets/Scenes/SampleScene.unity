@@ -8696,7 +8696,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 2
   speedRunning: 5
-  maxJumpHeight: 1.3
+  maxJumpHeight: 1.6
   maxJumpTime: 0.5
   initialJumpVelocity: 0
   gravity: -9.81

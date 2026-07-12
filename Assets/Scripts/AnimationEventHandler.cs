@@ -106,4 +106,20 @@ public class AnimationEventHandler : MonoBehaviour
     {
         rootMotion.SetRootMotionEnabled(false);
     }
+    public void RollStart(float multiplier)
+    {
+        rootMotion.SetMultiplier(multiplier);
+        rootMotion.SetRootMotionEnabled(true);
+    }
+
+
+    public void RollEnd()
+    {
+        Debug.Log("ROLL END EVENT");
+        rootMotion.SetRootMotionEnabled(false);
+        rootMotion.ResetMultiplier();
+
+        characterHandler.LockMovement(true);
+        characterHandler.RollFinished();
+    }
 }
