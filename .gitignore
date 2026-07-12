@@ -1,0 +1,15 @@
+# Ignore everything
+*
+
+# Keep this file
+!.gitignore
+
+# Keep Unity project folders
+!Assets/
+!Packages/
+!ProjectSettings/
+
+# Keep all files inside them
+!Assets/**
+!Packages/**
+!ProjectSettings/**
