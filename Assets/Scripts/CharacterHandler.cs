@@ -16,6 +16,7 @@ public class CharacterHandler : MonoBehaviour
         [SerializeField] float gravity = -9.81f;
         [SerializeField] float groundedGravity = -0.05f;
         [SerializeField] float rotationSpeed = 10f;
+        [SerializeField] private AnimationRootMotion rootMotion;
 
         [SerializeField] InputSystem_Actions playerInput;
         [SerializeField] Transform cameraTransfrom;
@@ -50,7 +51,7 @@ public class CharacterHandler : MonoBehaviour
         {
                 playerInput = new InputSystem_Actions();
                 charCon = GetComponent<CharacterController>();
-
+                rootMotion = GetComponentInChildren<AnimationRootMotion>();
                 Cursor.lockState = CursorLockMode.Locked;
                 SetupJumpVariables();
         }
@@ -134,7 +135,9 @@ public class CharacterHandler : MonoBehaviour
                         {
                                 if (isSwordEquipped && !isRolling && isCanMove && charCon.isGrounded && Time.time - lastJumpTime >= jumpCooldown)
                                 {
-                                        StartCoroutine(RollCoroutine());
+                                        isRolling = true;
+
+                                        AnimationManager.instance.SetTrigger("Roll");
                                 }
                                 else if (!isSwordEquipped && !isRolling && isCanMove && Time.time - lastJumpTime >= jumpCooldown && charCon.isGrounded)
                                 {
@@ -257,7 +260,10 @@ public class CharacterHandler : MonoBehaviour
                         transform.rotation = Quaternion.Slerp(transform.rotation, targetLocation, rotationSpeed * Time.deltaTime);
                 }
 
-                charCon.Move(move * Time.deltaTime);
+                if (!rootMotion.IsUsingRootMotion)
+                {
+                        charCon.Move(move * Time.deltaTime);
+                }
                 AnimationHandler();
                 if (!charCon.isGrounded)
                 {

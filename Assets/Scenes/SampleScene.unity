@@ -8702,6 +8702,7 @@ MonoBehaviour:
   gravity: -9.81
   groundedGravity: -0.05
   rotationSpeed: 10
+  rootMotion: {fileID: 0}
   cameraTransfrom: {fileID: 330585546}
   charCon: {fileID: 0}
   isSprinting: 0
@@ -8840,7 +8841,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3955de6a24970f840996fe77051507ee, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3955de6a24970f840996fe77051507ee, type: 3}
       propertyPath: m_LocalPosition.y
@@ -9190,6 +9191,18 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8879528566716807029, guid: 3955de6a24970f840996fe77051507ee, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8879528566716807029, guid: 3955de6a24970f840996fe77051507ee, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8879528566716807029, guid: 3955de6a24970f840996fe77051507ee, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.03
+      objectReference: {fileID: 0}
     - target: {fileID: 9003969877297724047, guid: 3955de6a24970f840996fe77051507ee, type: 3}
       propertyPath: m_Layer
       value: 0
@@ -9213,6 +9226,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3955de6a24970f840996fe77051507ee, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1449722705}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3955de6a24970f840996fe77051507ee, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1449722707}
   m_SourcePrefab: {fileID: 100100000, guid: 3955de6a24970f840996fe77051507ee, type: 3}
 --- !u!4 &1449722703 stripped
 Transform:
@@ -9231,6 +9247,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d249c5409366b174bacc20b413ed1a64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1449722707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750750519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27464084316671340bc11cfd6c368573, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationRootMotion
+  animator: {fileID: 0}
+  controller: {fileID: 0}
+  motionMultiplier: 1
 --- !u!1001 &1464079893
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10721,6 +10752,7 @@ MonoBehaviour:
   gravity: -9.81
   groundedGravity: -0.05
   rotationSpeed: 10
+  rootMotion: {fileID: 0}
   cameraTransfrom: {fileID: 330585546}
   charCon: {fileID: 0}
   isSprinting: 0
@@ -12008,6 +12040,7 @@ MonoBehaviour:
   gravity: -9.81
   groundedGravity: -0.05
   rotationSpeed: 10
+  rootMotion: {fileID: 0}
   cameraTransfrom: {fileID: 330585546}
   charCon: {fileID: 0}
   isSprinting: 0

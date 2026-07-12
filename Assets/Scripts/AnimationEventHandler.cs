@@ -4,8 +4,10 @@ public class AnimationEventHandler : MonoBehaviour
 {
     private PlayerInputBattle parentScript;
     private CharacterHandler characterHandler;
+    private AnimationRootMotion rootMotion;
     void Start()
     {
+        rootMotion = GetComponentInParent<AnimationRootMotion>();
         characterHandler = GetComponentInParent<CharacterHandler>();
         parentScript = GetComponentInParent<PlayerInputBattle>(); // Ambil referensi ke parent script 
     }
@@ -20,34 +22,14 @@ public class AnimationEventHandler : MonoBehaviour
     {
         parentScript.SetAttackingFalse();
     }
+    public void OpenComboWindow()
+    {
+        parentScript.OpenComboWindow();
+    }
 
-    public void ChildSetAttackTypeCombo1()
+    public void CloseComboWindow()
     {
-        if (parentScript != null)
-        {
-            parentScript.SetAttackTypeCombo1();
-        }
-    }
-    public void ChildSetAttackTypeCombo2()
-    {
-        if (parentScript != null)
-        {
-            parentScript.SetAttackTypeCombo2();
-        }
-    }
-    public void ChildSetAttackTypeCombo3()
-    {
-        if (parentScript != null)
-        {
-            parentScript.SetAttackTypeCombo3();
-        }
-    }
-    public void ChildSetAttackTypeCombo4()
-    {
-        if (parentScript != null)
-        {
-            parentScript.SetAttackTypeCombo4();
-        }
+        parentScript.CloseComboWindow();
     }
     public void ChildEnableCollChild()
     {
@@ -112,5 +94,16 @@ public class AnimationEventHandler : MonoBehaviour
     public void ResetJump()
     {
         parentScript.ResetJump();
+    }
+
+    public void EnableRootMotion(float multiplier)
+    {
+        rootMotion.SetRootMotionEnabled(true);
+        rootMotion.SetMultiplier(multiplier);
+    }
+
+    public void DisableRootMotion()
+    {
+        rootMotion.SetRootMotionEnabled(false);
     }
 }

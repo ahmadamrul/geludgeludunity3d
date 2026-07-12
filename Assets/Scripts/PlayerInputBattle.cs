@@ -1,4 +1,4 @@
-using System;
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -24,6 +24,9 @@ public class PlayerInputBattle : MonoBehaviour
     public bool isUsingSkill = false;
     public GameObject swordVfx;
     private Animator animator;
+    private bool comboWindow;
+    private bool attackBuffered;
+    private int comboIndex;
 
     [Header("Sword")]
     [SerializeField] private Transform handPosition;
@@ -198,10 +201,28 @@ public class PlayerInputBattle : MonoBehaviour
 
     private void OnAttack(InputAction.CallbackContext context)
     {
-        if (context.performed && canAttack && charHandler.charCon.isGrounded && isSwordEquipped)
+        Debug.Log("Attack");
+
+        Debug.Log($"isAttacking = {charHandler.isAttacking}");
+        Debug.Log($"comboWindow = {comboWindow}");
+
+        if (charHandler.isAttacking)
         {
-            PerformCombo();
+            Debug.Log("Masuk isAttacking");
+
+            if (comboWindow)
+            {
+                Debug.Log("Masuk comboWindow");
+
+                attackBuffered = true;
+
+                Debug.Log($"attackBuffered = {attackBuffered}");
+            }
+
+            return;
         }
+
+        PerformCombo();
     }
 
     private void PerformCombo()
@@ -262,12 +283,34 @@ public class PlayerInputBattle : MonoBehaviour
         }
     }
 
+    public void OpenComboWindow()
+    {
+        comboWindow = true;
+        Debug.Log("Combo window opened");
+    }
 
+    public void CloseComboWindow()
+    {
+        comboWindow = false;
+        Debug.Log("Combo window Close");
+
+    }
     public void OnAnimationEnd()
     {
-        if (comboStep < 4)
+        Debug.Log("Animation End");
+        if (attackBuffered)
         {
-            canAttack = true;
+            attackBuffered = false;
+
+            comboStep++;
+            Debug.Log($"Play Combo {comboStep}");
+            if (comboStep > 4)
+            {
+                ResetCombo();
+                return;
+            }
+
+            PlayComboAnimation(comboStep);
         }
         else
         {
