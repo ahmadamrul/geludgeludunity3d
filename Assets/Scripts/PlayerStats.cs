@@ -10,8 +10,10 @@ public class PlayerStats : MonoBehaviour
     public float intelligence;
     public bool isHit { get; private set; } = false;
     public float hitDuration = 0.2f;
-
+    //public bool isInvulnerable = false;
+    private float invulnerableUntil = -1f;
     private CharacterHandler characterHandler;
+    private PlayerInputBattle playerInputBattle;
     void Awake()
     {
         if (anim == null)
@@ -19,9 +21,15 @@ public class PlayerStats : MonoBehaviour
             anim = GetComponentInChildren<Animator>();
         }
         characterHandler = GetComponent<CharacterHandler>();
+        playerInputBattle = GetComponent<PlayerInputBattle>();
     }
     public void TakeDamage(int damage, AttackType attackType)
     {
+        if (isInvulnerable)
+        {
+            PerfectDodge();
+            return;
+        }
         characterHandler.isAttacking = false;
         characterHandler.LockMovement(true);
         if (isHit) return; // Jangan stack kena hit terus menerus
@@ -35,6 +43,7 @@ public class PlayerStats : MonoBehaviour
                 anim.SetTrigger("Hit1");
                 break;
             case AttackType.combo2:
+                health -= damage;
                 anim.SetTrigger("Hit2");
                 break;
             case AttackType.combo3:
@@ -56,6 +65,12 @@ public class PlayerStats : MonoBehaviour
             StartCoroutine(ResetHit());
         }
     }
+    private void PerfectDodge()
+    {
+        Debug.Log("PERFECT DODGE!");
+        HitStopHandler.Instance.SlowMotion(0.2f, 0.4f);
+        playerInputBattle.ActivateDodgeBuff(1.5f, 3f); // 3 detik damage +50%
+    }
 
     private IEnumerator ResetHit()
     {
@@ -66,5 +81,11 @@ public class PlayerStats : MonoBehaviour
     {
         Debug.Log("Enemy died");
         Destroy(gameObject);
+    }
+    public bool isInvulnerable => Time.time < invulnerableUntil;
+
+    public void SetInvulnerable(float duration)
+    {
+        invulnerableUntil = Time.time + duration;
     }
 }

@@ -40,12 +40,20 @@ public class PlayerInputBattle : MonoBehaviour
     [SerializeField] private bool canParry = true;
     private Coroutine parryCoroutine = null;
 
+    [Header("Soft Lock")]
+    [SerializeField] private float softLockRange = 3f;
+    [SerializeField] private LayerMask enemyLayer;
+
+    public float damageMultiplier = 1f;
+    private Coroutine buffCoroutine;
+    [SerializeField] private PlayerStats playerStats;
     private void Awake()
     {
         playerInput = new InputSystem_Actions();
         animator = GetComponentInChildren<Animator>();
         charHandler = GetComponent<CharacterHandler>();
         if (swordHitHandler == null) { swordHitHandler = GetComponentInChildren<SwordHitHandler>(); }
+        if (playerStats == null) playerStats = GetComponent<PlayerStats>();
     }
 
     private void OnEnable()
@@ -201,22 +209,15 @@ public class PlayerInputBattle : MonoBehaviour
 
     private void OnAttack(InputAction.CallbackContext context)
     {
-        Debug.Log("Attack");
-
-        Debug.Log($"isAttacking = {charHandler.isAttacking}");
-        Debug.Log($"comboWindow = {comboWindow}");
-
         if (charHandler.isAttacking)
         {
-            Debug.Log("Masuk isAttacking");
-
             if (comboWindow)
             {
-                Debug.Log("Masuk comboWindow");
-
+                AdvanceCombo();
+            }
+            else
+            {
                 attackBuffered = true;
-
-                Debug.Log($"attackBuffered = {attackBuffered}");
             }
 
             return;
@@ -227,6 +228,10 @@ public class PlayerInputBattle : MonoBehaviour
 
     private void PerformCombo()
     {
+
+        charHandler.CancelRollState();
+
+        TryFaceNearestEnemy();
         charHandler.canJump = false;
         charHandler.isAttacking = true;
         lastAttackTime = Time.time;
@@ -235,26 +240,25 @@ public class PlayerInputBattle : MonoBehaviour
             isParrying = false;
             charHandler.isBlocking = false;
         }
-        if (!isComboing)
-        {
-            isComboing = true;
-            comboStep = 1;
-            PlayComboAnimation(comboStep);
-        }
-        else if (canAttack)
-        {
-            comboStep++;
-
-            if (comboStep > 4)
-            {
-                ResetCombo();
-                return;
-            }
-
-            PlayComboAnimation(comboStep);
-        }
+        isComboing = true;
+        comboStep = 1;
+        PlayComboAnimation(comboStep);
     }
+    private void AdvanceCombo()
+    {
+        TryFaceNearestEnemy();
+        comboWindow = false;        // tutup window: 1 input = 1 lanjut
+        comboStep++;
 
+        if (comboStep > 4)
+        {
+            ResetCombo();
+            return;
+        }
+
+        lastAttackTime = Time.time;
+        PlayComboAnimation(comboStep);
+    }
     private void PlayComboAnimation(int step)
     {
         canAttack = false;
@@ -286,7 +290,11 @@ public class PlayerInputBattle : MonoBehaviour
     public void OpenComboWindow()
     {
         comboWindow = true;
-        Debug.Log("Combo window opened");
+        if (attackBuffered)
+        {
+            attackBuffered = false;
+            AdvanceCombo();
+        }
     }
 
     public void CloseComboWindow()
@@ -297,25 +305,7 @@ public class PlayerInputBattle : MonoBehaviour
     }
     public void OnAnimationEnd()
     {
-        Debug.Log("Animation End");
-        if (attackBuffered)
-        {
-            attackBuffered = false;
-
-            comboStep++;
-            Debug.Log($"Play Combo {comboStep}");
-            if (comboStep > 4)
-            {
-                ResetCombo();
-                return;
-            }
-
-            PlayComboAnimation(comboStep);
-        }
-        else
-        {
-            ResetCombo();
-        }
+        ResetCombo();
     }
 
     public void SetAttackingFalse()
@@ -330,29 +320,12 @@ public class PlayerInputBattle : MonoBehaviour
         comboStep = 0;
     }
 
-    public void SetAttackTypeCombo1()
-    {
-        if (swordHitHandler != null) { swordHitHandler.attackType = AttackType.combo1; }
-    }
-
-    public void SetAttackTypeCombo2()
-    {
-        if (swordHitHandler != null) { swordHitHandler.attackType = AttackType.combo2; }
-    }
-
-    public void SetAttackTypeCombo3()
-    {
-        if (swordHitHandler != null) { swordHitHandler.attackType = AttackType.combo3; }
-    }
-    public void SetAttackTypeCombo4()
-    {
-        if (swordHitHandler != null) { swordHitHandler.attackType = AttackType.combo4; }
-    }
 
     public void EnableCollChild()
     {
         if (swordHitHandler != null)
         {
+            swordHitHandler.attackType = (AttackType)(comboStep - 1); // combo1=0,combo2=1,dst
             swordHitHandler.SetCollOn();
         }
     }
@@ -401,5 +374,49 @@ public class PlayerInputBattle : MonoBehaviour
     public void ResetJump()
     {
         charHandler.canJump = true;
+    }
+
+    public int GetComboStep()
+    {
+        return comboStep;
+    }
+    private void TryFaceNearestEnemy()
+    {
+        if (isLockingOn) return; // hard-lock lagi aktif, biarkan LockTarget yang urus
+
+        Collider[] hits = Physics.OverlapSphere(transform.position, softLockRange, enemyLayer);
+        if (hits.Length == 0) return;
+
+        Transform nearest = null;
+        float bestDist = float.MaxValue;
+        foreach (var col in hits)
+        {
+            float d = Vector3.Distance(transform.position, col.transform.position);
+            if (d < bestDist)
+            {
+                bestDist = d;
+                nearest = col.transform;
+            }
+        }
+
+        if (nearest == null) return;
+
+        Vector3 dir = nearest.position - transform.position;
+        dir.y = 0f;
+        if (dir.sqrMagnitude < 0.01f) return;
+
+        transform.rotation = Quaternion.LookRotation(dir);
+    }
+    public void ActivateDodgeBuff(float multiplier, float duration)
+    {
+        if (buffCoroutine != null) StopCoroutine(buffCoroutine);
+        buffCoroutine = StartCoroutine(DodgeBuffCoroutine(multiplier, duration));
+    }
+
+    private IEnumerator DodgeBuffCoroutine(float multiplier, float duration)
+    {
+        damageMultiplier = multiplier;
+        yield return new WaitForSeconds(duration); // bukan Realtime, biar ikut kerasa slow-mo juga
+        damageMultiplier = 1f;
     }
 }

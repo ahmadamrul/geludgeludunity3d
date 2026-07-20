@@ -131,7 +131,6 @@ public class CharacterHandler : MonoBehaviour
                         if (charCon.isGrounded)
                         {
                                 velocity.y = initialJumpVelocity;
-                                charCon.Move(velocity * Time.deltaTime);
                                 AnimationManager.instance.SetBool("Jump", true);
                                 lastJumpTime = Time.time;
                         }
@@ -290,17 +289,20 @@ public class CharacterHandler : MonoBehaviour
                         transform.rotation = Quaternion.Slerp(transform.rotation, targetLocation, rotationSpeed * Time.deltaTime);
                 }
 
-                if (!rootMotion.IsUsingRootMotion)
-                {
-                        charCon.Move(move * Time.deltaTime);
-                }
                 AnimationHandler();
+
                 if (!charCon.isGrounded)
                 {
                         velocity.y += gravity * Time.deltaTime;
                 }
 
-                charCon.Move(velocity * Time.deltaTime);
+                Vector3 finalMove = velocity;
+                if (!rootMotion.IsUsingRootMotion)
+                {
+                        finalMove += move;
+                }
+
+                charCon.Move(finalMove * Time.deltaTime);
         }
         public void AnimationHandler()
         {
@@ -361,5 +363,10 @@ public class CharacterHandler : MonoBehaviour
         public void RollFinished()
         {
                 isRolling = false;
+        }
+        public void CancelRollState()
+        {
+                isRolling = false;
+                if (rootMotion != null) rootMotion.SetRootMotionEnabled(false);
         }
 }

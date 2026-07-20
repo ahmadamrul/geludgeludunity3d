@@ -53,6 +53,7 @@ public class EnemyManager : MonoBehaviour
                 anim.SetTrigger("Hit1");
                 break;
             case AttackType.combo2:
+                health -= damage;
                 anim.SetTrigger("Hit2");
                 break;
             case AttackType.combo3:

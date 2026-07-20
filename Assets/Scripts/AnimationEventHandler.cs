@@ -122,4 +122,20 @@ public class AnimationEventHandler : MonoBehaviour
         characterHandler.LockMovement(true);
         characterHandler.RollFinished();
     }
+
+    void DoShake(float force)
+    {
+        if (CameraShakeHandler.Instance != null)
+            CameraShakeHandler.Instance.Shake(force);
+    }
+
+    public void SuperLightAttackShake() => DoShake(0.05f);
+    public void LightAttackShake() => DoShake(0.2f);
+    public void HeavyAttackShake() => DoShake(0.7f);
+    public void BossAttackShake() => DoShake(1.5f);
+
+    public void TriggerDodgeIFrame(float duration)
+    {
+        characterHandler.GetComponent<PlayerStats>().SetInvulnerable(duration);
+    }
 }

@@ -41230,6 +41230,13 @@ AnimationClip:
     floatParameter: 1
     intParameter: 0
     messageOptions: 0
+  - time: 0
+    functionName: TriggerDodgeIFrame
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0.3
+    intParameter: 0
+    messageOptions: 0
   - time: 0.6666667
     functionName: RollEnd
     data: 

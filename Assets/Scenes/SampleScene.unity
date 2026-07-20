@@ -231,6 +231,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 0}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!65 &2464605
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -903,6 +907,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a095f798aba8f2946b3a23de742b2fb8, type: 3}
   m_PrefabInstance: {fileID: 1540691494}
   m_PrefabAsset: {fileID: 0}
+--- !u!134 &293426656
+PhysicsMaterial:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 2
+  m_DynamicFriction: 0.6
+  m_StaticFriction: 0.6
+  m_Bounciness: 0
+  m_FrictionCombine: 0
+  m_BounceCombine: 0
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -995,7 +1012,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1651296461}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
@@ -1098,6 +1115,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 0}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!65 &366679831
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1160,6 +1181,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 0}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!1 &399760855
 GameObject:
   m_ObjectHideFlags: 0
@@ -1467,11 +1492,11 @@ Transform:
   m_GameObject: {fileID: 410087039}
   serializedVersion: 2
   m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
-  m_LocalPosition: {x: 0, y: 3, z: 0}
+  m_LocalPosition: {x: 4.02345, y: 2.52103, z: 3.79214}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1193039955}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
 --- !u!114 &410087042
 MonoBehaviour:
@@ -1526,8 +1551,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 421415894}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 4.02345, y: -0.47897, z: 3.79214}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1543,8 +1568,21 @@ Transform:
   - {fileID: 1712135622}
   - {fileID: 166911462}
   - {fileID: 1097897564}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1193039955}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!134 &430500694
+PhysicsMaterial:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 2
+  m_DynamicFriction: 0.6
+  m_StaticFriction: 0.6
+  m_Bounciness: 0
+  m_FrictionCombine: 0
+  m_BounceCombine: 0
 --- !u!4 &454619483 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3883429834600913605, guid: 459f79a004eb51144840e79b6950c697, type: 3}
@@ -1642,6 +1680,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 0}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!65 &503273457
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2358,12 +2400,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 832575517}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 4.02345, y: -0.47897, z: 3.79214}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1193039955}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &845907998 stripped
 GameObject:
@@ -2460,7 +2502,7 @@ CapsuleCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 845907998}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 430500694}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -2476,6 +2518,118 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 1, z: 0}
+--- !u!1 &930519771
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 930519772}
+  - component: {fileID: 930519773}
+  - component: {fileID: 930519774}
+  - component: {fileID: 930519775}
+  m_Layer: 0
+  m_Name: CameraShakeManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &930519772
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930519771}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.42, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1444700177}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &930519773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930519771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b660eca22caf22f42b875f6562183edf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraShakehandler
+  impulseSource: {fileID: 930519774}
+--- !u!114 &930519774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930519771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 180ecf9b41d478f468eb3e9083753217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
+  ImpulseDefinition:
+    ImpulseChannel: 1
+    ImpulseShape: 2
+    CustomImpulseShape:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    ImpulseDuration: 0.2
+    ImpulseType: 0
+    DissipationRate: 0.25
+    RawSignal: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    RepeatMode: 0
+    Randomize: 1
+    TimeEnvelope:
+      AttackShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      DecayShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      AttackTime: 0
+      SustainTime: 0.2
+      DecayTime: 0.7
+      ScaleWithImpact: 1
+      HoldForever: 0
+    ImpactRadius: 100
+    DirectionMode: 0
+    DissipationMode: 2
+    DissipationDistance: 100
+    PropagationSpeed: 343
+  DefaultVelocity: {x: 0, y: -1, z: 0}
+--- !u!114 &930519775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930519771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 033004b0dae388e4dafc0fc9ee992efb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitStopHandler
 --- !u!1 &936819846
 GameObject:
   m_ObjectHideFlags: 0
@@ -2490,6 +2644,7 @@ GameObject:
   - component: {fileID: 936819849}
   - component: {fileID: 936819848}
   - component: {fileID: 936819847}
+  - component: {fileID: 936819853}
   m_Layer: 0
   m_Name: FreeLook Camera
   m_TagString: Untagged
@@ -2719,8 +2874,31 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1651296461}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &936819853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936819846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00b2d199b96b516448144ab30fb26aed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseListener
+  ApplyAfter: 2
+  ChannelMask: 1
+  Gain: 1
+  Use2DDistance: 0
+  UseCameraSpace: 1
+  ReactionSettings:
+    m_SecondaryNoise: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    Duration: 1
+    m_NoiseOffsets: {x: 0, y: 0, z: 0}
 --- !u!1 &943739467
 GameObject:
   m_ObjectHideFlags: 0
@@ -2771,6 +2949,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 0}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!65 &943739470
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3200,6 +3382,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 1009907640}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!65 &1009907640
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3303,6 +3489,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 0}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!65 &1046597266
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3576,7 +3766,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b33ccc0f726145499a533d3f820fcab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  health: 100
+  health: 1001111
   anim: {fileID: 0}
   knockbackForce: 250
   enemySwordHitHandler: {fileID: 1951814069}
@@ -3596,6 +3786,41 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyIcon: {fileID: 0}
+--- !u!1 &1193039954
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1193039955}
+  m_Layer: 0
+  m_Name: -----ENVIRONMENTS-----
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1193039955
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1193039954}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4.02345, y: 0.47897, z: -3.79214}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 410087041}
+  - {fileID: 832575519}
+  - {fileID: 1230773291}
+  - {fileID: 421415895}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1230773288
 GameObject:
   m_ObjectHideFlags: 0
@@ -3668,12 +3893,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1230773288}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 4.02345, y: -0.47897, z: 3.79214}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1193039955}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1343156398
 GameObject:
@@ -8595,6 +8820,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 0}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!65 &1396070478
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8633,7 +8862,7 @@ GameObject:
   - component: {fileID: 1444700179}
   - component: {fileID: 1444700180}
   m_Layer: 6
-  m_Name: PlayerSword2
+  m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8669,6 +8898,12 @@ MonoBehaviour:
   parryDuration: 1
   parryCooldown: 3
   canParry: 1
+  softLockRange: 3
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  damageMultiplier: 1
+  playerStats: {fileID: 0}
 --- !u!114 &1444700174
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8696,8 +8931,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 2
   speedRunning: 5
-  maxJumpHeight: 1.6
-  maxJumpTime: 0.5
+  maxJumpHeight: 1.3
+  maxJumpTime: 0.8
   initialJumpVelocity: 0
   gravity: -9.81
   groundedGravity: -0.05
@@ -8727,7 +8962,7 @@ CharacterController:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1444700172}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2011188957}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -8761,6 +8996,7 @@ Transform:
   - {fileID: 601261600}
   - {fileID: 1449722703}
   - {fileID: 2626761}
+  - {fileID: 930519772}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1444700178
@@ -9358,6 +9594,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 0}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!65 &1464079897
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -9594,6 +9834,39 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 845907999}
   m_SourcePrefab: {fileID: 100100000, guid: 459f79a004eb51144840e79b6950c697, type: 3}
+--- !u!1 &1651296460
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1651296461}
+  m_Layer: 0
+  m_Name: -----CAMERA-----
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1651296461
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1651296460}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 330585546}
+  - {fileID: 936819852}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1668396659
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10650,6 +10923,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 0}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!1 &1922010302
 GameObject:
   m_ObjectHideFlags: 0
@@ -10719,6 +10996,12 @@ MonoBehaviour:
   parryDuration: 1
   parryCooldown: 3
   canParry: 1
+  softLockRange: 3
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  damageMultiplier: 1
+  playerStats: {fileID: 0}
 --- !u!114 &1922010305
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10913,7 +11196,7 @@ BoxCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1941066917}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 293426656}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -10942,6 +11225,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 1941066922}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!1 &1951814064
 GameObject:
   m_ObjectHideFlags: 0
@@ -11538,6 +11825,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2010026044}
   m_CullTransparentMesh: 1
+--- !u!134 &2011188957
+PhysicsMaterial:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 2
+  m_DynamicFriction: 0.6
+  m_StaticFriction: 0.6
+  m_Bounciness: 0
+  m_FrictionCombine: 0
+  m_BounceCombine: 0
 --- !u!1001 &2018247932
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12101,6 +12401,12 @@ MonoBehaviour:
   parryDuration: 2
   parryCooldown: 5
   canParry: 1
+  softLockRange: 3
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  damageMultiplier: 1
+  playerStats: {fileID: 0}
 --- !u!1 &2066137655 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a095f798aba8f2946b3a23de742b2fb8, type: 3}
@@ -12126,6 +12432,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 0}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!65 &2066137658
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -17395,6 +17705,10 @@ MonoBehaviour:
   attackType: 0
   coll: {fileID: 0}
   bigCollider: {fileID: 0}
+  damageCombo1: 8
+  damageCombo2: 10
+  damageCombo3: 12
+  damageCombo4: 20
 --- !u!65 &2143420192
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -17477,16 +17791,12 @@ MeshFilter:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 330585546}
-  - {fileID: 410087041}
-  - {fileID: 832575519}
-  - {fileID: 1230773291}
-  - {fileID: 1444700177}
+  - {fileID: 1651296461}
+  - {fileID: 1193039955}
   - {fileID: 407800283}
-  - {fileID: 421415895}
+  - {fileID: 1444700177}
   - {fileID: 2058965244}
   - {fileID: 1922010308}
-  - {fileID: 936819852}
   - {fileID: 1668396659}
   - {fileID: 1643888762}
   - {fileID: 606074248}
