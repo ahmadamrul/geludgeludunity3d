@@ -67996,14 +67996,14 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.43333334
-    functionName: OpenComboWindow
+    functionName: DisableSwordVfx
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.43333334
-    functionName: DisableSwordVfx
+    functionName: OpenComboWindow
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -68024,14 +68024,14 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.93333334
-    functionName: OnAnimationEndChild
+    functionName: DisableRootMotion
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.93333334
-    functionName: DisableRootMotion
+    functionName: OnAnimationEndChild
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0

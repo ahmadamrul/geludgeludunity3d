@@ -73750,14 +73750,14 @@ AnimationClip:
   m_HasMotionFloatCurves: 0
   m_Events:
   - time: 0
-    functionName: DisableRootMotion
+    functionName: DisableCanMove
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0
-    functionName: DisableCanMove
+    functionName: DisableRootMotion
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -73768,13 +73768,6 @@ AnimationClip:
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 1
-    intParameter: 0
-    messageOptions: 0
-  - time: 0.26666668
-    functionName: SuperLightAttackShake
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.26666668
@@ -73791,8 +73784,8 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 0.43333334
-    functionName: DisableSwordVfx
+  - time: 0.26666668
+    functionName: SuperLightAttackShake
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -73800,6 +73793,13 @@ AnimationClip:
     messageOptions: 0
   - time: 0.43333334
     functionName: OpenComboWindow
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.43333334
+    functionName: DisableSwordVfx
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -73820,34 +73820,34 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.8333333
-    functionName: OnAnimationEndChild
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-  - time: 0.8333333
-    functionName: EnableCanMove
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-  - time: 1
-    functionName: SetFalseChild
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-  - time: 1.1
     functionName: DisableRootMotion
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 1.2
+  - time: 0.8666667
+    functionName: SetFalseChild
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.8666667
+    functionName: OnAnimationEndChild
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.8666667
+    functionName: EnableCanMove
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 1.1666666
     functionName: ResetJump
     data: 
     objectReferenceParameter: {fileID: 0}

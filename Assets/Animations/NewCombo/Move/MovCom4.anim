@@ -37493,13 +37493,6 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 0.033333335
-    functionName: CloseComboWindow
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
   - time: 0.06666667
     functionName: EnableRootMotion
     data: 
@@ -37508,14 +37501,14 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.13333334
-    functionName: EnableSwordVfx
+    functionName: ChildEnableCollChild
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.13333334
-    functionName: ChildEnableCollChild
+    functionName: EnableSwordVfx
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -37528,8 +37521,8 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 0.16666669
-    functionName: DisableCanMove
+  - time: 0.5
+    functionName: ChildDisableCollChild
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -37537,13 +37530,6 @@ AnimationClip:
     messageOptions: 0
   - time: 0.5
     functionName: DisableSwordVfx
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-  - time: 0.5
-    functionName: ChildDisableCollChild
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -37563,21 +37549,21 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 0.73333335
+  - time: 0.56666666
     functionName: DisableRootMotion
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 0.8
+  - time: 0.6333333
     functionName: EnableCanMove
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 0.8333333
+  - time: 0.73333335
     functionName: ResetJump
     data: 
     objectReferenceParameter: {fileID: 0}

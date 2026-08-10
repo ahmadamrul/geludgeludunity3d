@@ -41237,7 +41237,7 @@ AnimationClip:
     floatParameter: 0.3
     intParameter: 0
     messageOptions: 0
-  - time: 0.6666667
+  - time: 0.23333333
     functionName: RollEnd
     data: 
     objectReferenceParameter: {fileID: 0}
