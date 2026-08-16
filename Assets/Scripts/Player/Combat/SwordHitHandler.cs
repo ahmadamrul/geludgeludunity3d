@@ -11,7 +11,7 @@ public class SwordHitHandler : MonoBehaviour
     [SerializeField] private int damageCombo2 = 10;
     [SerializeField] private int damageCombo3 = 12;
     [SerializeField] private int damageCombo4 = 20;
-    [SerializeField] private int damageCombo5 = 25;
+    //[SerializeField] private int damageCombo5 = 25;
 
     int GetDamage(AttackType type)
     {

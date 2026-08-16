@@ -14,6 +14,7 @@ public enum RollDirection
 [RequireComponent(typeof(CharacterController))]
 public class CharacterHandler : MonoBehaviour
 {
+        [SerializeField] private PlayerStats playerStats;
         [SerializeField] float speed;
         [SerializeField] float speedRunning = 5f;
         [SerializeField] float maxJumpHeight;
@@ -38,12 +39,17 @@ public class CharacterHandler : MonoBehaviour
         public bool canJump = true;
 
         [Header("Jump")]
-        [SerializeField] private float jumpCooldown = 1.0f; // Durasi cooldown dalam detik
-        [SerializeField] private float lastJumpTime;
+        [SerializeField] private float jumpCooldown = 1.0f;
+        [SerializeField] private float rollCooldown = 1.0f;
+        [SerializeField] private float doubleJumpCooldownMultiplier = 2f;
 
+        [SerializeField] private float nextJumpTime;
+        [SerializeField] private float nextRollTime;
         [SerializeField] private int jumpCount = 0; // Track berapa kali jump
         [SerializeField] private float doubleJumpWindow = 0.4f; // Waktu untuk double jump (detik)
         [SerializeField] private float doubleJumpMultiplier = 1.5f; // tinggi double jump (meter)
+        [SerializeField] private float fallGrace = 0.3f; // lama melayang sebelum dianggap jatuh
+
         [SerializeField] private float timeInAir = 0f; // Hitung waktu udara
 
         [SerializeField] private bool isFallingNow = false;
@@ -59,9 +65,28 @@ public class CharacterHandler : MonoBehaviour
         public bool isSwordEquipped = false;
         public bool isLockingOn = false;
 
+        [Header("Climb")]
+        [SerializeField] private ClimbHandler climbHandler;
+        public bool isHanging = false;
+        [SerializeField] private float hangGrabOffset = 0.35f;
+
+        [SerializeField] private float hangRootDropOffset = 1.4f; // jarak dari ledge ke pinggul/root pas gantung
+        [SerializeField] private float climbUpMotionMultiplier = 1.3f; // gedein/kecilin jarak gerak root motion climb-up
+        [SerializeField] private float climbUpDuration = 1.133f; // durasi klip "Braced Hang To Crouch", dipake buat lerp posisi manual
+        private bool isClimbingUp = false;
+        private Coroutine climbUpRoutine;
+
+        [SerializeField] private float shimmySpeed = 1.5f; // kecepatan shimmy kiri/kanan saat gantung
+        [SerializeField] private float shimmyEdgeCheckDistance = 0.35f; // jarak pemeriksaan edge saat shimmy
+        [SerializeField] private float hangSettleDelay = 0.35f; // jeda setelah nempel ledge sebelum input diterima
+        [SerializeField] private float hangEnterTime;
+        [SerializeField] private float hangReGrabCooldown = 0.5f;
+        [SerializeField] private float nextHangTime;
+        [SerializeField] private float postDropFallDelay = 0.3f;
+        [SerializeField] private float allowFallCheckTime;
         [SerializeField] private float verticalInput;
         [SerializeField] private float horizontalInput;
-        [SerializeField] private PlayerStats playerStats;
+
         void Awake()
         {
                 playerInput = new InputSystem_Actions();
@@ -71,6 +96,7 @@ public class CharacterHandler : MonoBehaviour
                 Cursor.lockState = CursorLockMode.Locked;
                 SetupJumpVariables();
                 if (playerStats == null) playerStats = GetComponent<PlayerStats>();
+                if (climbHandler == null) climbHandler = GetComponent<ClimbHandler>();
         }
         void SetupJumpVariables()
         {
@@ -133,28 +159,34 @@ public class CharacterHandler : MonoBehaviour
                 if (!context.performed)
                         return;
 
+                if (isHanging || isClimbingUp)
+                {
+                        //Debug.Log("[JUMP-BLOCKED] guard hit");
+                        return;
+                }
                 if (!isSwordEquipped)
                 {
                         if (!canJump) return;
 
                         if (charCon.isGrounded)
                         {
-                                if (Time.time - lastJumpTime < (jumpCooldown * 1.2)) return;
+                                if (Time.time < nextJumpTime) return;
                                 velocity.y = initialJumpVelocity;
                                 AnimationManager.instance.SetBool("Jump", true);
-                                lastJumpTime = Time.time;
+
                                 jumpCount = 1; // Reset jump count saat di tanah
                                 timeInAir = 0f; // Reset waktu udara saat di tanah
+                                nextJumpTime = Time.time + jumpCooldown;
                                 return;
                         }
                         // Jika sudah di udara, cek apakah bisa double jump
                         if (jumpCount < 2 && timeInAir < doubleJumpWindow)
                         {
-                                Debug.Log($"[DBG] OnJump masuk. isSwordEquipped={isSwordEquipped} jumpCount={jumpCount} timeInAir={timeInAir}");
                                 velocity.y = initialJumpVelocity * doubleJumpMultiplier;
                                 AnimationManager.instance.SetBool("DoubleJump", true);
                                 jumpCount = 2;
-                                lastJumpTime = Time.time;
+
+                                nextJumpTime = Time.time + jumpCooldown * doubleJumpCooldownMultiplier;
 
                         }
                         return;
@@ -174,7 +206,7 @@ public class CharacterHandler : MonoBehaviour
                 // Lock-on = roll sesuai arah input
                 if (moveInput.y > 0.1f)
                 {
-                        Debug.Log($"[DBG] OnJump masuk. isSwordEquipped={isSwordEquipped}");
+                        //Debug.Log($"[DBG] OnJump masuk. isSwordEquipped={isSwordEquipped}");
                         PlayRoll(RollDirection.Forward);
                 }
                 else if (moveInput.y < -0.1f)
@@ -194,11 +226,12 @@ public class CharacterHandler : MonoBehaviour
                         // Kalau tidak ada input, default backstep
                         PlayRoll(RollDirection.Back);
                 }
+
         }
         private bool CanRoll()
         {
                 bool grounded = isAttacking ? true : charCon.isGrounded;
-                return !isRolling && grounded && Time.time - lastJumpTime >= jumpCooldown;
+                return !isRolling && grounded && Time.time >= nextRollTime;
         }
         private IEnumerator JumpBackMove(float duration, float distance)
         {
@@ -241,16 +274,29 @@ public class CharacterHandler : MonoBehaviour
                         yield return null;
                 }
                 AnimationManager.instance.SetBool("Rolling", false);
-                lastJumpTime = Time.time;
+                nextRollTime = Time.time + rollCooldown;
                 isRolling = false;
         }
         void Update()
         {
-                isFallingNow = !charCon.isGrounded && velocity.y < -2f && jumpCount < 2 && !isRolling && !isAttacking && !playerStats.isHit;
+                isFallingNow = !charCon.isGrounded && velocity.y < -2f && timeInAir > fallGrace && jumpCount < 2 && !isRolling && !isAttacking && !playerStats.isHit && Time.time >= allowFallCheckTime;
                 AnimationManager.instance.SetBool("IsFalling", isFallingNow);
                 AnimationManager.instance.SetBool("IsGrounded", charCon.isGrounded);
 
                 isGroundedDebug = charCon.isGrounded;
+
+                if (!isHanging && !charCon.isGrounded && jumpCount > 0 && !isRolling && !isAttacking && climbHandler.CanGrabLedge && Time.time >= nextHangTime + hangReGrabCooldown)
+                {
+                        EnterHang();
+                        //        / Debug.Log($"[DBG] EnterHang. isHanging={isHanging} isCanMove={isCanMove} isAttacking={isAttacking}");
+                }
+
+                if (isHanging)
+                {
+                        if (rootMotion.IsUsingRootMotion) rootMotion.SetRootMotionEnabled(false);
+                        HangUpdate();
+                        return;
+                }
                 if (!isCanMove)
                 {
                         AnimationManager.instance.SetFloat("Speed", 0);
@@ -360,7 +406,7 @@ public class CharacterHandler : MonoBehaviour
         {
                 pib.CancelAttackState();
                 isRolling = true;
-                lastJumpTime = Time.time;
+                nextRollTime = Time.time + rollCooldown;
 
                 switch (direction)
                 {
@@ -380,7 +426,221 @@ public class CharacterHandler : MonoBehaviour
                                 AnimationManager.instance.SetTrigger("RollRight");
                                 break;
                 }
-                // Debug.Log($"[DBG-ROLL] SELESAI PlayRoll. isRolling={isRolling} isCanMove={isCanMove} isAttacking={isAttacking}");
+        }
+
+        private void EnterHang()
+        {
+                isHanging = true;
+                isClimbingUp = false;
+                isCanMove = false;
+                hangEnterTime = Time.time;
+                velocity = Vector3.zero;
+                jumpCount = 0;
+                rootMotion.SetRootMotionEnabled(false);
+                rootMotion.ResetMultiplier();
+                Vector3 targetPos = climbHandler.LedgePoint
+                    + climbHandler.LedgeNormal * hangGrabOffset
+                    - Vector3.up * hangRootDropOffset;
+
+                charCon.enabled = false;
+                transform.position = targetPos;
+                charCon.enabled = true;
+
+                transform.rotation = Quaternion.LookRotation(-climbHandler.LedgeNormal);
+
+                AnimationManager.instance.SetTrigger("EnterHang");   // baru — buat masuk state, cuma nembak sekali
+                AnimationManager.instance.SetBool("IsHanging", true); // tetep ada — dipake buat exit condition nanti
+                AnimationManager.instance.SetBool("Jump", false);
+                AnimationManager.instance.SetBool("DoubleJump", false);
+
+        }
+        private void HangUpdate()
+        {
+                if (Time.time - hangEnterTime < hangSettleDelay)
+                {
+                        AnimationManager.instance.SetFloat("HangHorizontal", 0f);
+                        return;
+                }
+                if (moveInput.y < -0.5f)
+                {
+                        DropFromHang();
+                        return;
+                }
+                if (moveInput.y > 0.5f && !isClimbingUp)
+                {
+                        StartClimbUp();
+                        return;
+                }
+
+                float horizInput = moveInput.x;
+                if (Mathf.Abs(horizInput) < 0.1f)
+                {
+                        AnimationManager.instance.SetFloat("HangHorizontal", 0f);
+                        return;
+                }
+
+                Vector3 ledgeRight = transform.right;   // FIX Bug 2
+                Vector3 candidatePos = transform.position + ledgeRight * horizInput * shimmySpeed * Time.deltaTime;
+                float lookAheadOffset = 0.3f;   // lebar bahu karakter kira-kira
+                Vector3 probePos = candidatePos + ledgeRight * Mathf.Sign(horizInput) * lookAheadOffset;
+                // FIX Bug 1 — probe origin di dekat tinggi ledge, bukan di atas kepala
+                Vector3 probeOrigin = new Vector3(
+    probePos.x,
+    climbHandler.LedgePoint.y - 0.15f,
+    probePos.z);
+
+
+                if (climbHandler.ProbeLedgeFrom(probeOrigin, -climbHandler.LedgeNormal, out _, out Vector3 newNormal))
+                {
+                        charCon.enabled = false;
+                        transform.position = candidatePos;
+                        charCon.enabled = true;
+
+                        transform.rotation = Quaternion.LookRotation(-newNormal);
+                        AnimationManager.instance.SetFloat("HangHorizontal", horizInput);
+                }
+                else
+                {
+                        AnimationManager.instance.SetFloat("HangHorizontal", 0f);
+                }
+        }
+
+        private void StartClimbUp()
+        {
+                isClimbingUp = true;
+                playerInput.Player.Jump.Disable();
+                playerInput.Player.Move.Disable();
+                moveInput = Vector2.zero;
+                AnimationManager.instance.SetTrigger("ClimbUp");
+                if (climbUpRoutine != null) StopCoroutine(climbUpRoutine);
+                //rootMotion.SetRootMotionEnabled(true);
+                //rootMotion.SetMultiplier(climbUpMotionMultiplier);
+                climbUpRoutine = StartCoroutine(ClimbUpRoutine());
+        }
+        private void DropFromHang()
+        {
+                isHanging = false;
+                isClimbingUp = false;
+                isCanMove = false;
+                canJump = false;
+                rootMotion.SetRootMotionEnabled(false);   // ← tambahin, matiin root motion
+                rootMotion.ResetMultiplier();
+                // dorong dikit ke belakang biar gak langsung re-grab ledge yang sama
+                Vector3 dropOffset = climbHandler.LedgeNormal * 0.5f + Vector3.down * 0.3f;
+                charCon.enabled = false;
+                transform.position += dropOffset;
+                charCon.enabled = true;
+                Debug.Log($"[DROP] called at {Time.time}");
+                velocity.y = -2f;   // dorong turun, biar jatuh
+                nextHangTime = Time.time;   // ← INI YANG PENTING
+                jumpCount = 1;                    // opsional: masih boleh double jump waktu jatuh
+                Debug.Log($"[DROP] nextHangTime={nextHangTime}, canRegrabAt={nextHangTime + hangReGrabCooldown}");
+                AnimationManager.instance.SetBool("IsHanging", false);
+                AnimationManager.instance.anim.ResetTrigger("EnterHang");
+                // trigger animasi drop kalau ada, misal:
+                AnimationManager.instance.SetTrigger("HangDrop");
+                allowFallCheckTime = Time.time + postDropFallDelay;
+                StartCoroutine(EnableMoveAfterDrop(0.4f));
+                StartCoroutine(EnableJumpAfterDrop(0.7f));
+        }
+        private IEnumerator EnableMoveAfterDrop(float delay)
+        {
+                yield return new WaitForSeconds(delay);
+                isCanMove = true;
+        }
+        private IEnumerator EnableJumpAfterDrop(float delay)
+        {
+                yield return new WaitForSeconds(delay);
+                canJump = true;
+        }
+        private IEnumerator ClimbUpRoutine()
+        {
+                charCon.enabled = false;
+
+                Vector3 startPos = transform.position;
+                Vector3 midPoint = new Vector3(startPos.x, climbHandler.LedgePoint.y, startPos.z);
+                Vector3 endPos = climbHandler.StandPoint;
+
+                // Koreksi ketinggian endPos SEBELUM lerp jalan, biar udah nyatu di trajectory,
+                // gak perlu snap keras di akhir.
+                Vector3 groundCheckOrigin = endPos + Vector3.up * 0.5f;
+                if (Physics.Raycast(groundCheckOrigin, Vector3.down, out RaycastHit hit, 2f))
+                {
+                        endPos.y = hit.point.y;
+                }
+
+                float phase1Duration = climbUpDuration * 0.6f;
+                float phase2Duration = climbUpDuration * 0.4f;
+                float elapsed = 0f;
+
+                while (elapsed < phase1Duration)
+                {
+                        elapsed += Time.deltaTime;
+                        float t = Mathf.Clamp01(elapsed / phase1Duration);
+                        transform.position = Vector3.Lerp(startPos, midPoint, t);
+                        yield return null;
+                }
+                transform.position = midPoint;
+
+                elapsed = 0f;
+                while (elapsed < phase2Duration)
+                {
+                        elapsed += Time.deltaTime;
+                        float t = Mathf.Clamp01(elapsed / phase2Duration);
+                        transform.position = Vector3.Lerp(midPoint, endPos, t);
+                        yield return null;
+                }
+
+                transform.position = endPos;
+                charCon.enabled = true;
+                FinishClimbUp();
+        }
+        public void ExitHang()
+        {
+                if (!isClimbingUp) return;
+
+                if (climbUpRoutine != null)
+                {
+                        StopCoroutine(climbUpRoutine);
+                        climbUpRoutine = null;
+                }
+
+                charCon.enabled = false;
+                transform.position = climbHandler.StandPoint;
+                charCon.enabled = true;
+                FinishClimbUp();
+        }
+
+        private void FinishClimbUp()
+        {
+                isHanging = false;
+                isClimbingUp = false;
+                isCanMove = true;
+                velocity.y = groundedGravity;
+                rootMotion.SetRootMotionEnabled(false);
+                rootMotion.ResetMultiplier();
+                AnimationManager.instance.SetBool("IsHanging", false);
+                StartCoroutine(ReEnableInputAfter(0.35f));
+
+        }
+        private IEnumerator ReEnableInputAfter(float delay)
+        {
+                yield return new WaitForSeconds(delay / 2f);
+                playerInput.Player.Move.Enable();
+                yield return new WaitForSeconds(delay / 2f);
+                playerInput.Player.Jump.Enable();
+        }
+        private void SnapToGround()
+        {
+                charCon.enabled = false;
+
+                Vector3 rayOrigin = transform.position + Vector3.up * 0.3f;
+                if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 1f))
+                {
+                        transform.position = new Vector3(transform.position.x, hit.point.y, transform.position.z);
+                }
+
+                charCon.enabled = true;
         }
         public void LockMovement(bool lockState)
         {

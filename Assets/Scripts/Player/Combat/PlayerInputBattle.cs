@@ -209,6 +209,7 @@ public class PlayerInputBattle : MonoBehaviour
 
     private void OnAttack(InputAction.CallbackContext context)
     {
+        if (!isSwordEquipped) return;
         if (charHandler.IsRolling) return;
         if (charHandler.isAttacking)
         {

@@ -32,6 +32,15 @@ public class AnimationRootMotion : MonoBehaviour
         motionMultiplier = 1f;
     }
 
+    // Dipanggil dari Animation Event di klip climb-up (di GameObject ini, satu tempat sama Animator).
+    // Relay ke CharacterHandler di parent karena Animation Event cuma bisa manggil method
+    // di GameObject yang sama dengan komponen Animator, bukan parent-nya.
+    public void OnClimbUpAnimationComplete()
+    {
+        var handler = GetComponentInParent<CharacterHandler>();
+        if (handler != null) handler.ExitHang();
+    }
+
     private void OnAnimatorMove()
     {
         if (!IsUsingRootMotion)
@@ -40,8 +49,11 @@ public class AnimationRootMotion : MonoBehaviour
         Vector3 delta = animator.deltaPosition;
 
         delta *= motionMultiplier;
-
+        Vector3 posBefore = controller.transform.position;
         controller.Move(delta);
+        Vector3 actualMoved = controller.transform.position - posBefore;
+
+        // Debug.Log($"[ROOTMOTION] delta={delta} actualMoved={actualMoved} ratio={(delta.magnitude > 0.0001f ? actualMoved.magnitude / delta.magnitude : 0)}");
 #if UNITY_EDITOR
         Debug.DrawRay(transform.position, delta * 5f, Color.red);
 #endif
