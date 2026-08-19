@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public enum AttackType { combo1, combo2, combo3, combo4 }
+public enum AttackType { combo1, combo2, combo3, combo4, charged }
 
 public class PlayerInputBattle : MonoBehaviour
 {
@@ -47,6 +47,14 @@ public class PlayerInputBattle : MonoBehaviour
     public float damageMultiplier = 1f;
     private Coroutine buffCoroutine;
     [SerializeField] private PlayerStats playerStats;
+    [Header("Combo Cooldown")]
+    [SerializeField] private float combo4Cooldown = 1f;
+
+    [Header("Charged Attack")]
+    [SerializeField] private float chargeThreshold = 0.4f;
+    private float attackHoldStart;
+    private bool attackHeld;
+    private bool comboJustFinished = false;
     private void Awake()
     {
         playerInput = new InputSystem_Actions();
@@ -59,11 +67,14 @@ public class PlayerInputBattle : MonoBehaviour
     private void OnEnable()
     {
         playerInput.Player.Enable();
-        playerInput.Player.Attack.performed += OnAttack;
+        //playerInput.Player.Attack.performed += OnAttack;
         playerInput.Player.EquipWeapon.performed += OnEquipWeapon;
         playerInput.Player.Blocking.started += OnParryStart; // Deteksi saat tombol ditekan
         playerInput.Player.Blocking.canceled += OnParryEnd; // Deteksi saat tombol dilepas
+        playerInput.Player.Attack.started += OnAttackStarted;
+        playerInput.Player.Attack.canceled += OnAttackReleased;
     }
+
 
     private void OnDisable()
     {
@@ -71,6 +82,8 @@ public class PlayerInputBattle : MonoBehaviour
         playerInput.Player.EquipWeapon.performed -= OnEquipWeapon;
         playerInput.Player.Blocking.started -= OnParryStart;
         playerInput.Player.Blocking.canceled -= OnParryEnd;
+        playerInput.Player.Attack.started -= OnAttackStarted;
+        playerInput.Player.Attack.canceled -= OnAttackReleased;
         playerInput.Player.Disable();
     }
 
@@ -206,11 +219,60 @@ public class PlayerInputBattle : MonoBehaviour
         isSwordEquipped = false;
         charHandler.isSwordEquipped = false;
     }
+    private void OnAttackStarted(InputAction.CallbackContext ctx)
+    {
+        attackHoldStart = Time.time;
+        attackHeld = true;
+    }
 
-    private void OnAttack(InputAction.CallbackContext context)
+    private void OnAttackReleased(InputAction.CallbackContext ctx)
+    {
+        if (!attackHeld) return;
+        attackHeld = false;
+        float held = Time.time - attackHoldStart;
+
+        if (held >= chargeThreshold)
+            PerformChargedAttack();
+        else
+            OnAttack(ctx);   // logic tap yang lama
+    }
+    private void PerformChargedAttack()
     {
         if (!isSwordEquipped) return;
         if (charHandler.IsRolling) return;
+        if (!canAttack) return;
+
+        // Cancel combo yang lagi jalan (kalau ada)
+        if (isComboing)
+        {
+            isComboing = false;
+            comboStep = 0;
+            attackBuffered = false;
+            comboWindow = false;
+            animator.SetInteger("ComboIndex", 0);
+        }
+
+        charHandler.CancelRollState();
+        TryFaceNearestEnemy();
+
+        charHandler.canJump = false;
+        charHandler.isAttacking = true;
+        canAttack = false;
+
+        if (isParrying)
+        {
+            isParrying = false;
+            charHandler.isBlocking = false;
+        }
+
+        animator.SetTrigger("ChargedAttack");
+    }
+    private void OnAttack(InputAction.CallbackContext context)
+    {
+
+        if (!isSwordEquipped) return;
+        if (charHandler.IsRolling) return;
+
         if (charHandler.isAttacking)
         {
             if (comboWindow)
@@ -224,7 +286,7 @@ public class PlayerInputBattle : MonoBehaviour
 
             return;
         }
-
+        if (!canAttack) return;
         PerformCombo();
     }
 
@@ -254,6 +316,7 @@ public class PlayerInputBattle : MonoBehaviour
 
         if (comboStep > 4) //GANEMU COMBO 5 YANG PAS
         {
+            comboJustFinished = true;
             ResetCombo();
             return;
         }
@@ -298,10 +361,26 @@ public class PlayerInputBattle : MonoBehaviour
     private void ResetCombo()
     {
         isComboing = false;
-        canAttack = true;
         comboStep = 0;
         attackBuffered = false;
         animator.SetInteger("ComboIndex", 0);
+
+        if (comboJustFinished)
+        {
+            comboJustFinished = false;
+            StartCoroutine(ComboCooldownCoroutine());
+        }
+        else
+        {
+            canAttack = true;
+        }
+    }
+
+    private IEnumerator ComboCooldownCoroutine()
+    {
+        canAttack = false;
+        yield return new WaitForSeconds(combo4Cooldown);
+        canAttack = true;
     }
 
     public void CancelAttackState()
@@ -314,18 +393,29 @@ public class PlayerInputBattle : MonoBehaviour
         attackBuffered = false;
         canAttack = true;
         comboStep = 0;
-        if (swordHitHandler != null) swordHitHandler.SetCollOff();
+        if (swordHitHandler != null)
+        {
+            swordHitHandler.SetCollOff();
+            //swordHitHandler.SetBigCollOff(); //gatau kepake apa ga nanti
+        }
+        var rm = GetComponentInChildren<AnimationRootMotion>();
+        if (rm != null)
+        {
+            rm.SetRootMotionEnabled(false);
+            rm.ResetMultiplier();
+        }
+        ResetJump();
         DisableSwordVfx();
-        animator.ResetTrigger("Combo1");
-        animator.ResetTrigger("Combo2");
-        animator.ResetTrigger("Combo3");
-        animator.ResetTrigger("Combo4");
+        animator.SetInteger("ComboIndex", 0);
     }
     public void EnableCollChild()
     {
         if (swordHitHandler != null)
         {
-            swordHitHandler.attackType = (AttackType)(comboStep - 1); // combo1=0,combo2=1,dst
+            if (comboStep == 0)  // charged attack
+                swordHitHandler.attackType = AttackType.charged;
+            else
+                swordHitHandler.attackType = (AttackType)(comboStep - 1);
             swordHitHandler.SetCollOn();
         }
     }

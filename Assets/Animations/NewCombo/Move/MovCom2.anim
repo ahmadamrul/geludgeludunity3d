@@ -73750,14 +73750,14 @@ AnimationClip:
   m_HasMotionFloatCurves: 0
   m_Events:
   - time: 0
-    functionName: DisableCanMove
+    functionName: DisableRootMotion
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0
-    functionName: DisableRootMotion
+    functionName: DisableCanMove
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -73768,6 +73768,13 @@ AnimationClip:
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 1
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.26666668
+    functionName: SuperLightAttackShake
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.26666668
@@ -73784,8 +73791,8 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 0.26666668
-    functionName: SuperLightAttackShake
+  - time: 0.3
+    functionName: EnableSwordTrail
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -73807,6 +73814,13 @@ AnimationClip:
     messageOptions: 0
   - time: 0.43333334
     functionName: ChildDisableCollChild
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.43333334
+    functionName: DisableSwordTrail
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0

@@ -63564,6 +63564,13 @@ AnimationClip:
     floatParameter: 1
     intParameter: 0
     messageOptions: 0
+  - time: 0.2
+    functionName: EnableSwordTrail
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
   - time: 0.23333333
     functionName: SuperLightAttackShake
     data: 
@@ -63580,6 +63587,13 @@ AnimationClip:
     messageOptions: 0
   - time: 0.23333333
     functionName: EnableSwordVfx
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.4
+    functionName: DisableSwordTrail
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0

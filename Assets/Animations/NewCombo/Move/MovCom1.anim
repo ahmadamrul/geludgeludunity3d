@@ -67975,7 +67975,7 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.33333334
-    functionName: SuperLightAttackShake
+    functionName: EnableSwordVfx
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -67989,14 +67989,21 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.33333334
-    functionName: EnableSwordVfx
+    functionName: EnableSwordTrail
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 0.43333334
-    functionName: DisableSwordVfx
+  - time: 0.33333334
+    functionName: SuperLightAttackShake
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.36666667
+    functionName: DisableSwordTrail
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -68004,6 +68011,13 @@ AnimationClip:
     messageOptions: 0
   - time: 0.43333334
     functionName: OpenComboWindow
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.43333334
+    functionName: DisableSwordVfx
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -68024,14 +68038,14 @@ AnimationClip:
     intParameter: 0
     messageOptions: 0
   - time: 0.93333334
-    functionName: DisableRootMotion
+    functionName: OnAnimationEndChild
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.93333334
-    functionName: OnAnimationEndChild
+    functionName: DisableRootMotion
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0

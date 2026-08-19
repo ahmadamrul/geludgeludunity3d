@@ -87,6 +87,14 @@ public class CharacterHandler : MonoBehaviour
         [SerializeField] private float verticalInput;
         [SerializeField] private float horizontalInput;
 
+        [Header("Ledge Balance")]
+        public LayerMask groundMask;
+        public float tipOverPushSpeed = 3f;
+
+        Animator playerAnim;
+        [Header("Air Detection")]
+        [SerializeField] private float airCoyoteTime = 0.15f; // tolerance buat root motion lift
+        private float lastGroundedTime;
         void Awake()
         {
                 playerInput = new InputSystem_Actions();
@@ -97,6 +105,7 @@ public class CharacterHandler : MonoBehaviour
                 SetupJumpVariables();
                 if (playerStats == null) playerStats = GetComponent<PlayerStats>();
                 if (climbHandler == null) climbHandler = GetComponent<ClimbHandler>();
+                playerAnim = GetComponentInChildren<Animator>();
         }
         void SetupJumpVariables()
         {
@@ -279,9 +288,18 @@ public class CharacterHandler : MonoBehaviour
         }
         void Update()
         {
-                isFallingNow = !charCon.isGrounded && velocity.y < -2f && timeInAir > fallGrace && jumpCount < 2 && !isRolling && !isAttacking && !playerStats.isHit && Time.time >= allowFallCheckTime;
+                if (charCon.isGrounded) lastGroundedTime = Time.time;
+
+                if ((isAttacking || isBlocking) && (ShouldTipOver || IsInAir))
+                {
+                        if (pib != null) pib.CancelAttackState();
+                        isAttacking = false;
+                        isBlocking = false;
+                        velocity.y = -1f;  // kick start falling
+                }
+                isFallingNow = !IsEffectivelyGrounded && velocity.y < -2f && timeInAir > fallGrace && jumpCount < 2 && !isRolling && !isAttacking && !playerStats.isHit && Time.time >= allowFallCheckTime;
+                AnimationManager.instance.SetBool("IsGrounded", IsEffectivelyGrounded);
                 AnimationManager.instance.SetBool("IsFalling", isFallingNow);
-                AnimationManager.instance.SetBool("IsGrounded", charCon.isGrounded);
 
                 isGroundedDebug = charCon.isGrounded;
 
@@ -303,7 +321,7 @@ public class CharacterHandler : MonoBehaviour
                         return; // Kunci pergerakan jika isCanMove false
                 }
 
-                if (charCon.isGrounded && velocity.y < 0)
+                if (IsEffectivelyGrounded && velocity.y < 0)
                 {
                         velocity.y = -2f; // Reset gravity effect when grounded
                         AnimationManager.instance.SetBool("Jump", false);
@@ -356,7 +374,7 @@ public class CharacterHandler : MonoBehaviour
 
                 AnimationHandler();
 
-                if (!charCon.isGrounded)
+                if (!IsEffectivelyGrounded)
                 {
                         velocity.y += gravity * Time.deltaTime;
                         timeInAir += Time.deltaTime;
@@ -365,8 +383,14 @@ public class CharacterHandler : MonoBehaviour
                 {
                         timeInAir = 0f;
                 }
+                // Tip-over push: capsule stuck di edge tapi off-balance → dorong keluar
+                Vector3 tipPush = Vector3.zero;
+                if (ShouldTipOver && !isHanging && !isRolling && !isAttacking)
+                {
+                        tipPush = GetTipOverDirection() * tipOverPushSpeed;
+                }
 
-                Vector3 finalMove = velocity;
+                Vector3 finalMove = velocity + tipPush;
                 if (!rootMotion.IsUsingRootMotion)
                 {
                         finalMove += move;
@@ -657,10 +681,79 @@ public class CharacterHandler : MonoBehaviour
                 if (rootMotion != null) rootMotion.SetRootMotionEnabled(false);
         }
 
+        bool IsEffectivelyGrounded => charCon.isGrounded;
+        bool ShouldTipOver => charCon.isGrounded && !IsBalancedOnGround();
+        public bool IsInAir => !charCon.isGrounded && Time.time - lastGroundedTime > airCoyoteTime;
+        bool IsBalancedOnGround()
+        {
+                // Multi-raycast: cek center + 4 sisi biar toleran ke pivot yg off-center
+                float castRadius = 0.25f;
+                Vector3 originBase = transform.position + Vector3.up * 1f;
+                Vector3[] offsets = {
+        Vector3.zero,
+        Vector3.forward * castRadius,
+        Vector3.back * castRadius,
+        Vector3.left * castRadius,
+        Vector3.right * castRadius
+    };
+
+                int hitCount = 0;
+                foreach (var offset in offsets)
+                {
+                        if (Physics.Raycast(originBase + offset, Vector3.down, 2f, groundMask))
+                                hitCount++;
+                }
+
+                // Balanced kalau minimal 3 dari 5 titik hit ground (mayoritas body di atas platform)
+                return hitCount >= 3;
+        }
+        Vector3 GetTipOverDirection()
+        {
+                // Probe 8 arah horizontal — cari arah yg TIDAK ada ground di bawahnya
+                float probeDist = 0.5f;
+                Vector3 emptySum = Vector3.zero;
+                int emptyCount = 0;
+
+                for (int i = 0; i < 8; i++)
+                {
+                        float angle = i * 45f * Mathf.Deg2Rad;
+                        Vector3 dir = new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle));
+                        Vector3 probeOrigin = transform.position + dir * probeDist + Vector3.up * 1f;
+
+                        // Ga ada ground di arah ini → tambahin ke arah "jatuh"
+                        if (!Physics.Raycast(probeOrigin, Vector3.down, 2f, groundMask))
+                        {
+                                emptySum += dir;
+                                emptyCount++;
+                        }
+                }
+
+                // Ada arah kosong → dorong ke situ
+                if (emptyCount > 0) return emptySum.normalized;
+
+                // Fallback 1: momentum (kalau semua sisi ada ground tapi center miss — kasus rare)
+                Vector3 vel = charCon.velocity;
+                vel.y = 0;
+                if (vel.sqrMagnitude > 0.1f) return vel.normalized;
+
+                // Fallback 2: facing
+                Vector3 fwd = transform.forward;
+                fwd.y = 0;
+                return fwd.normalized;
+        }
         void OnDrawGizmos()
         {
                 if (charCon == null) return;
                 Gizmos.color = charCon.isGrounded ? Color.green : Color.red;
                 Gizmos.DrawWireSphere(transform.position, 0.3f);
+
+                if (!Application.isPlaying) return;
+
+                // Visualisasi center-of-mass check
+                Vector3 checkPos = transform.position - transform.forward * 0.1f;
+                Vector3 origin = checkPos + Vector3.up * 1f;
+                Gizmos.color = IsBalancedOnGround() ? Color.cyan : Color.magenta;
+                Gizmos.DrawLine(origin, origin + Vector3.down * 2f);
+                Gizmos.DrawWireSphere(origin + Vector3.down * 2f, 0.1f);
         }
 }

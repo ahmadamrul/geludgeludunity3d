@@ -40,7 +40,7 @@ public class HitStopHandler : MonoBehaviour
     public void Stop(AttackType type)
     {
         Stop(GetHitStop(type));
-        Debug.Log($"HitStop for {type} with duration {GetHitStop(type)} seconds.");
+        //Debug.Log($"HitStop for {type} with duration {GetHitStop(type)} seconds.");
     }
     public void SlowMotion(float scale, float duration)
     {

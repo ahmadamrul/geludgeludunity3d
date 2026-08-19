@@ -5,6 +5,8 @@ public class AnimationEventHandler : MonoBehaviour
     private PlayerInputBattle parentScript;
     private CharacterHandler characterHandler;
     private AnimationRootMotion rootMotion;
+    [SerializeField] private SwordTrailControl swordTrail;
+    [SerializeField] private MultiPointTrail swordRibbon;
     void Start()
     {
         rootMotion = GetComponentInParent<AnimationRootMotion>();
@@ -133,7 +135,8 @@ public class AnimationEventHandler : MonoBehaviour
     public void LightAttackShake() => DoShake(0.2f);
     public void HeavyAttackShake() => DoShake(0.7f);
     public void BossAttackShake() => DoShake(1.5f);
-
+    public void EnableSwordTrail() => swordRibbon?.EnableTrail();
+    public void DisableSwordTrail() => swordRibbon?.DisableTrail();
     public void TriggerDodgeIFrame(float duration)
     {
         characterHandler.GetComponent<PlayerStats>().SetInvulnerable(duration);
